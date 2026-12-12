@@ -51,6 +51,7 @@ jobs:
     runs-on: ubuntu-24.04
     outputs:
       manifest-sha256: ${{ steps.pack.outputs.manifest-sha256 }}
+      docs-only: ${{ needs.changes.outputs.docs-only }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
@@ -115,8 +116,8 @@ jobs:
       - run: pnpm build
       - run: pnpm exec vitest run packages/adapter-vercel tests/acceptance
   acceptance:
-    needs: [changes, pack]
-    if: needs.changes.outputs.docs-only != 'true'
+    needs: pack
+    if: needs.pack.outputs.docs-only != 'true'
     name: acceptance (${{ matrix.os }}, ${{ matrix.arch }}, Node ${{ matrix.node }})
     strategy:
       fail-fast: false
